@@ -152,16 +152,10 @@ def excluir(id_tecnico):
         else:
             flash("Técnico não encontrado.", "erro")
 
+    except ValueError as erro:
+        flash(str(erro), "erro")
     except Exception as erro:
         print("ERRO AO EXCLUIR TECNICO:", repr(erro))
-
-        if "ORA-02292" in str(erro):
-            flash(
-                "Este técnico possui manutenções vinculadas "
-                "e não pode ser excluído.",
-                "erro"
-            )
-        else:
-            flash("Não foi possível excluir o técnico.", "erro")
+        flash("Não foi possível excluir o técnico.", "erro")
 
     return redirect(url_for("tecnicos.remover_lista"))

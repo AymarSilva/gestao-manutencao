@@ -7,6 +7,7 @@ from flask import (
     url_for,
     flash
 )
+from pymongo.errors import DuplicateKeyError
 
 from models.equipamento import (
     listar_equipamentos,
@@ -104,13 +105,13 @@ def salvar():
                 url_for("equipamentos.cadastro_concluido")
             )
 
+    except DuplicateKeyError as erro:
+        print("ERRO AO SALVAR EQUIPAMENTO:", repr(erro))
+        flash("Esse número de série já está cadastrado.", "erro")
     except Exception as erro:
         print("ERRO AO SALVAR EQUIPAMENTO:", repr(erro))
 
-        if "ORA-00001" in str(erro):
-            flash("Esse número de série já está cadastrado.", "erro")
-        else:
-            flash("Não foi possível salvar o equipamento.", "erro")
+        flash("Não foi possível salvar o equipamento.", "erro")
 
     return redirect(url_for("equipamentos.listar"))
 
@@ -178,16 +179,10 @@ def excluir(id_equipamento):
         else:
             flash("Equipamento não encontrado.", "erro")
 
+    except ValueError as erro:
+        flash(str(erro), "erro")
     except Exception as erro:
         print("ERRO AO EXCLUIR EQUIPAMENTO:", repr(erro))
-
-        if "ORA-02292" in str(erro):
-            flash(
-                "Não é possível excluir este equipamento porque "
-                "existem manutenções vinculadas a ele.",
-                "erro"
-            )
-        else:
-            flash("Não foi possível excluir o equipamento.", "erro")
+        flash("Não foi possível excluir o equipamento.", "erro")
 
     return redirect(url_for("equipamentos.remover_lista"))

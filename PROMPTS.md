@@ -6,7 +6,7 @@ Este documento registra a utilização de inteligência artificial como ferramen
 
 A ferramenta foi utilizada como apoio para esclarecimento de dúvidas, elaboração e revisão de código, desenvolvimento de consultas SQL, resolução de problemas, testes e documentação.
 
-As sugestões recebidas foram analisadas e adaptadas às necessidades do projeto, sendo aplicadas e verificadas progressivamente no ambiente Linux com Python, Flask e Oracle Database XE 21c.
+As sugestões recebidas foram analisadas e adaptadas às necessidades do projeto, sendo aplicadas e verificadas progressivamente no ambiente Linux com Python, Flask, Oracle Database XE 21c e MongoDB.
 
 O objetivo deste registro é garantir transparência sobre a utilização de inteligência artificial durante o desenvolvimento, documentando os principais prompts, suas finalidades e a forma como as respostas foram aproveitadas pela equipe.
 
@@ -168,6 +168,18 @@ As orientações foram utilizadas para implementar telas de confirmação após 
 
 Também foram aproveitadas sugestões para melhorar o tratamento de erros de integridade referencial e a apresentação das mensagens ao usuário.
 
+### 3.10. Migração do Oracle para MongoDB
+
+**Objetivo:** Adaptar o projeto anterior para utilizar MongoDB conforme o edital e preservar os dados e relacionamentos existentes.
+
+**Prompt registrado:**
+
+Auxiliar na leitura dos requisitos do edital, na migração das tabelas Oracle EQUIPAMENTO, TECNICO e MANUTENCAO para coleções MongoDB, na adaptação das operações e relatórios para comandos MongoDB e na divisão dos módulos de migração entre os cinco integrantes.
+
+**Como a resposta foi utilizada:**
+
+Foram criados módulos separados para extração Oracle, preparação do destino MongoDB e conversão de cada entidade. A aplicação passou a utilizar MongoDB nas operações CRUD e nos relatórios, preservando IDs, referências entre coleções e os valores monetários.
+
 ## 4. Validação das soluções
 
 As sugestões geradas pela ferramenta de inteligência artificial foram analisadas e aplicadas gradualmente durante o desenvolvimento.
@@ -183,7 +195,7 @@ A equipe realizou verificações práticas no ambiente Linux, incluindo:
 - Conferência das informações apresentadas nas páginas HTML.
 - Verificação dos relatórios e agrupamentos de dados.
 
-As respostas da ferramenta foram utilizadas como apoio, sendo necessário revisar, compreender, adaptar e validar as soluções antes de sua utilização no projeto.
+As respostas da ferramenta foram utilizadas como apoio, sendo necessário revisar, compreender, adaptar e validar as soluções antes de sua utilização no projeto. A aplicação atual utiliza MongoDB; o Oracle permanece como origem para a migração.
 
 ## 5. Participação da equipe
 

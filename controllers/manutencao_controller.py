@@ -122,13 +122,7 @@ def salvar():
 
     except Exception as erro:
         print("ERRO AO SALVAR MANUTENCAO:", repr(erro))
-
-        if "ORA-02291" in str(erro):
-            flash("Selecione um equipamento e um técnico existentes.", "erro")
-        elif "CK_MANUTENCAO_CUSTO" in str(erro):
-            flash("O custo informado não atende à regra do banco.", "erro")
-        else:
-            flash("Não foi possível salvar a manutenção.", "erro")
+        flash("Não foi possível salvar a manutenção.", "erro")
 
     return redirect(url_for("manutencoes.listar"))
 

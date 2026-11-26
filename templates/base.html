@@ -27,6 +27,16 @@
         </div>
     </header>
 
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% if mensagens %}
+            <section class="mensagens-globais" aria-live="polite">
+                {% for categoria, mensagem in mensagens %}
+                    <div class="mensagem {{ categoria }}">{{ mensagem }}</div>
+                {% endfor %}
+            </section>
+        {% endif %}
+    {% endwith %}
+
     <nav class="menu">
         <a href="{{ url_for('inicio') }}">Painel inicial</a>
         <a href="{{ url_for('relatorios.listar') }}">Relatórios</a>

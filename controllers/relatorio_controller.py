@@ -1,7 +1,7 @@
 
 from flask import Blueprint, render_template
 
-from models.relatorio import (
+from models.relatorio_model import (
     relatorio_custo_por_equipamento,
     relatorio_historico_manutencoes
 )

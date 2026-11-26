@@ -1,164 +1,135 @@
 # Gestão de Manutenção
 
-Sistema acadêmico para gerenciamento de equipamentos, técnicos e manutenções, desenvolvido para a disciplina de Banco de Dados da FAESA.
+Aplicação acadêmica de gerenciamento de equipamentos, técnicos e manutenções, desenvolvida para a disciplina de Banco de Dados da FAESA. O sistema usa MongoDB; o Oracle é mantido como banco de origem para a migração dos dados da versão anterior do projeto.
 
 ## Funcionalidades
 
-- Cadastro, consulta, edição e exclusão de equipamentos.
-- Cadastro, consulta, edição e exclusão de técnicos.
-- Cadastro, consulta, edição e exclusão de manutenções.
-- Relatório de custos e quantidade de manutenções por equipamento.
-- Histórico detalhado de manutenções com informações de equipamentos e técnicos.
+- Cadastro, consulta, edição e exclusão de equipamentos, técnicos e manutenções.
+- Preservação dos relacionamentos entre as três coleções.
+- Relatório de custos e quantidade de manutenções por equipamento, com agregação MongoDB.
+- Histórico detalhado de manutenções, com junções (`$lookup`) entre coleções.
+- Painel inicial com os nomes dos integrantes e a quantidade de documentos em cada coleção.
+- Migração repetível dos dados de `EQUIPAMENTO`, `TECNICO` e `MANUTENCAO` do Oracle para o MongoDB.
 
-## Tecnologias utilizadas
+## Tecnologias
 
-- Python 3
-- Flask
-- Oracle Database XE 21c
-- Biblioteca `oracledb`
-- HTML e CSS
+- Python 3, Flask e PyMongo.
+- MongoDB (banco principal da aplicação).
+- Oracle Database XE 21c e `oracledb` (origem da migração).
+- HTML e CSS.
 
-## Estrutura do projeto
+## Estrutura
 
-- `app.py`: aplicação Flask e registro das rotas.
-- `config.py`: configuração e conexão com o banco Oracle.
-- `models/`: consultas SQL e operações de acesso aos dados.
-- `controllers/`: rotas e controle das funcionalidades.
-- `templates/`: páginas HTML renderizadas pelo Flask.
-- `static/css/`: estilos da interface.
-- `sql/criar_tabelas.sql`: script de criação das tabelas e dos relacionamentos.
-- `docs/`: documentação e diagrama relacional.
-- `teste_config.py`: teste da conexão com o banco.
-- `executar_sql.py`: execução do script de criação das tabelas.
+- `app.py`: aplicação Flask.
+- `config.py`: configuração por variáveis de ambiente para Oracle e MongoDB.
+- `models/`: operações MongoDB usadas pela aplicação e pelos relatórios.
+- `controllers/` e `templates/`: rotas e interface web.
+- `migrar_oracle_mongodb.py`: ponto de entrada para executar a migração.
+- `migracao/`: leitura Oracle, preparação do MongoDB e conversores por entidade.
+- `mongodb/criar_colecoes.js`: script `mongosh` para criar as coleções e índices.
+- `docs/DER_Gestao_de_Manutencao.pdf`: diagrama relacional entregue com o projeto.
+- `docs/diagrama_relacional.mmd`: fonte editável do diagrama.
+- `sql/criar_tabelas.sql`: esquema Oracle da versão anterior/origem.
 
-## Pré-requisitos
+## Preparar o ambiente Linux
 
-- Máquina virtual Linux utilizada na disciplina.
-- Python 3.
-- Docker e Docker Compose.
-- Oracle Database XE 21c configurado para uso do projeto.
+### 1. Iniciar o MongoDB
 
-## Como executar no Linux
+Use o MongoDB disponibilizado pelo ambiente ou inicie uma instância local de desenvolvimento:
 
-### 1. Iniciar o banco Oracle
+```bash
+docker run --name gestao-manutencao-mongo -p 27017:27017 -d mongo:7
+```
 
-Em um terminal, execute:
+O padrão de conexão é `mongodb://localhost:27017`, com o banco `gestao_manutencao`. Para usar outro endereço ou banco, configure:
 
-cd ~/database_services
-docker compose up -d oracle
+```bash
+export MONGO_URI='mongodb://localhost:27017'
+export MONGO_DATABASE='gestao_manutencao'
+```
 
-Aguarde o banco estar pronto para receber conexões.
+### 2. Instalar as dependências
 
-### 2. Acessar o projeto
-
-Em outro terminal, execute:
-
-cd ~/gestao-manutencao
-
-### 3. Criar e ativar o ambiente virtual
-
-Caso ainda não exista um ambiente virtual:
-
+```bash
 python3 -m venv .venv
-
-Ative o ambiente virtual:
-
 source .venv/bin/activate
-
-### 4. Instalar as dependências
-
-Com o ambiente virtual ativado, execute:
-
 pip install -r requirements.txt
+```
 
-### 5. Configurar a senha do banco
+O arquivo de dependências inclui `Flask`, `pymongo` e `oracledb`. O driver Oracle
+é carregado somente ao executar a migração; o aplicativo web usa MongoDB.
 
-Defina a variável de ambiente `ORACLE_PASSWORD` com a senha configurada para o usuário Oracle utilizado pela aplicação:
+### 3. Criar as coleções
 
-export ORACLE_PASSWORD='lab@Database2025'
+O aplicativo e o processo de migração criam as coleções e os índices necessários automaticamente. Para executar também o script de criação explicitamente:
 
-### 6. Verificar a conexão
+```bash
+mongosh 'mongodb://localhost:27017/gestao_manutencao' mongodb/criar_colecoes.js
+```
 
-Execute:
+### 4. Migrar os dados Oracle (se aplicável)
 
+Inicie o Oracle XE 21c e configure as credenciais da origem. A senha é lida do ambiente e não deve ser gravada no código:
+
+```bash
+export ORACLE_USER='labdatabase'
+export ORACLE_DSN='localhost:1521/XEPDB1'
+read -s -p 'Senha Oracle: ' ORACLE_PASSWORD
+export ORACLE_PASSWORD
+echo
 python teste_config.py
+```
 
-O resultado esperado é:
+Com a conexão Oracle confirmada, execute:
 
-Conexao OK
+```bash
+python migrar_oracle_mongodb.py
+```
 
-### 7. Criar as tabelas, se necessário
+O processo preserva os IDs Oracle como `_id`, mantém as referências entre manutenções, equipamentos e técnicos, e pode ser repetido: documentos com o mesmo ID são substituídos, não duplicados. A migração valida as referências antes de gravar no MongoDB e remove documentos que já não existem na origem, sincronizando cada coleção com a Oracle.
 
-Em um banco novo, com o usuário e as permissões adequados, execute:
+### 5. Verificar e iniciar
 
-python executar_sql.py
-
-**Atenção:** não execute esse comando novamente em um banco onde as tabelas já existem. O script cria as tabelas e não foi desenvolvido para recriá-las automaticamente.
-
-### 8. Iniciar a aplicação
-
-Execute:
-
+```bash
+python teste_mongodb.py
 python app.py
+```
 
-Mantenha o terminal aberto enquanto utilizar o sistema.
+Acesse `http://127.0.0.1:5000`. O aplicativo usa o MongoDB e não precisa do Oracle depois que a migração estiver concluída. A conexão Oracle é necessária somente para executar novamente a migração.
 
-### 9. Acessar no navegador
+## Modelo de dados e relatórios
 
-Abra:
+O projeto mantém três coleções com relacionamentos por identificadores:
 
-[http://127.0.0.1:5000](http://127.0.0.1:5000)
+- `EQUIPAMENTO`: `_id`, `nome`, `modelo`, `numero_serie` e `status`.
+- `TECNICO`: `_id`, `nome` e `especialidade`.
+- `MANUTENCAO`: `_id`, `id_equipamento`, `id_tecnico`, `data_manutencao`, `descricao` e `custo`.
 
-## Telas disponíveis
+Cada manutenção referencia um equipamento e um técnico. Índices garantem a unicidade do número de série e aceleram as consultas das referências. Equipamentos e técnicos com manutenções vinculadas não podem ser excluídos.
 
-- Painel inicial: `http://127.0.0.1:5000/`
-- Equipamentos: `http://127.0.0.1:5000/equipamentos`
-- Técnicos: `http://127.0.0.1:5000/tecnicos`
-- Manutenções: `http://127.0.0.1:5000/manutencoes`
-- Relatórios: `http://127.0.0.1:5000/relatorios`
+O diagrama relacional está em [docs/DER_Gestao_de_Manutencao.pdf](docs/DER_Gestao_de_Manutencao.pdf); a criação do banco principal está em [mongodb/criar_colecoes.js](mongodb/criar_colecoes.js).
 
-## Relatórios disponíveis
+O sistema mantém três entidades, opção compatível com o edital, que recomenda não ultrapassar duas. A cardinalidade está registrada no diagrama: cada manutenção se relaciona a um equipamento e a um técnico; ambos podem ter várias manutenções.
 
-### Custo de manutenção por equipamento
+O integrador da migração está em `migrar_oracle_mongodb.py`; seus utilitários ficam em `migracao/`. Os nomes dos arquivos são estáveis e independentes da divisão entre integrantes.
 
-Apresenta a quantidade de manutenções e o custo total acumulado por equipamento, utilizando funções agregadas e agrupamento SQL (`GROUP BY`).
-
-### Histórico detalhado de manutenções
-
-Apresenta data, equipamento, técnico responsável, descrição e custo, utilizando junção entre tabelas (`JOIN`).
-
-## Banco de dados
-
-O projeto utiliza o Oracle Database XE 21c.
-
-O script `sql/criar_tabelas.sql` cria as tabelas `EQUIPAMENTO`, `TECNICO` e `MANUTENCAO`, incluindo chaves primárias, chaves estrangeiras e restrições de integridade.
-
-Relacionamentos:
-
-- Um equipamento pode possuir várias manutenções.
-- Um técnico pode ser responsável por várias manutenções.
-- Cada manutenção está vinculada a um equipamento e a um técnico.
-
-## Vídeo de demonstração
-
-A demonstração do sistema Gestão de Manutenção está disponível no YouTube.
-
-**Assista à apresentação:** [Vídeo de demonstração do sistema](https://youtu.be/S5Q_U3FrOrE)
-
-O vídeo apresenta o objetivo do projeto e demonstra passo a passo as funcionalidades da aplicação, incluindo cadastros, consultas, atualizações, exclusões e relatórios.
-
-## Trabalho acadêmico
+## Integrantes e disciplina
 
 - **Disciplina:** Banco de Dados
 - **Instituição:** FAESA
 - **Professor:** Howard Roatti
-
-### Integrantes
-
 - Aymar Antônio Silva
 - Christopher Soares Nascimento
 - Lara Gabrielly da Conceição
 - Nathan Lacerda do Nascimento
 - Valdineide Schunk
 
-Projeto desenvolvido para fins acadêmicos.
+## Demonstração
+
+O vídeo existente demonstra a versão anterior do projeto: [Vídeo de demonstração](https://youtu.be/S5Q_U3FrOrE). Ele não comprova a aplicação atual com MongoDB. Grave uma nova demonstração com objetivo do sistema e passo a passo de todos os menus antes da entrega final e inclua o link atualizado aqui.
+
+## Entrega e contribuições
+
+O edital também exige que o repositório GitHub contenha o diagrama, os fontes, o script de criação das coleções, o README Linux e o vídeo demonstrativo. Para a entrega no AVA, publique o link do repositório e um relatório com as contribuições reais de cada integrante. A tabela de divisão acima é uma proposta de organização dos módulos de migração e não substitui esse relatório nem comprova autoria individual.
+
+O arquivo `executar_sql.py` pertence à preparação do Oracle de origem da versão anterior (C2); não é necessário para executar a aplicação MongoDB. A instalação documentada usa `requirements.txt`.
