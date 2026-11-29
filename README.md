@@ -126,7 +126,7 @@ O integrador da migração está em `migrar_oracle_mongodb.py`; seus utilitário
 
 ## Demonstração
 
-O vídeo existente demonstra a versão anterior do projeto: [Vídeo de demonstração](https://youtu.be/S5Q_U3FrOrE). Ele não comprova a aplicação atual com MongoDB. Grave uma nova demonstração com objetivo do sistema e passo a passo de todos os menus antes da entrega final e inclua o link atualizado aqui.
+O vídeo existente demonstra a versão para MongoDB: [Vídeo de demonstração](https://github.com/AymarSilva/gestao-manutencao/issues/1).
 
 ## Entrega e contribuições
 
